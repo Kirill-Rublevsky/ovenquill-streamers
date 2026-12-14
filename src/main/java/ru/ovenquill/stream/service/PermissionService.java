@@ -39,39 +39,16 @@ public final class PermissionService {
 
     public boolean isOfficial(UUID uuid) {
         User user = luckPerms.getUserManager().getUser(uuid);
-        if (user == null) return false;
-        var options = user.getQueryOptions();
-        var result = user.getCachedData().getPermissionData(options).queryPermission(StreamService.OFFICIAL_PERMISSION);
-        return officialAccess(result.node() == null ? "" : result.node().getKey(), result.result(),
-                () -> user.getInheritedGroups(options).stream().anyMatch(group -> group.getName().equalsIgnoreCase("streamer")));
+        return user != null && isStreamer(user.getInheritedGroups(user.getQueryOptions()).stream()
+                .map(group -> group.getName()));
     }
 
-    static boolean officialAccess(String key, net.luckperms.api.util.Tristate value,
-                                  java.util.function.BooleanSupplier inGroup) {
-        if (value == net.luckperms.api.util.Tristate.FALSE) return false;
-        if (StreamService.OFFICIAL_PERMISSION.equals(key)) return value == net.luckperms.api.util.Tristate.TRUE;
-        return inGroup.getAsBoolean();
+    static boolean isStreamer(java.util.stream.Stream<String> groups) {
+        return groups.anyMatch("streamer"::equalsIgnoreCase);
     }
 
     public boolean isProxyRestricted(UUID uuid) {
         return proxyNodes.containsKey(uuid);
-    }
-
-    public CompletableFuture<String> setOfficial(String username, boolean official) {
-        String normalized = username == null ? "" : username.trim();
-        if (!normalized.matches("[A-Za-z0-9_]{3,16}")) {
-            return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid Minecraft username"));
-        }
-        return luckPerms.getUserManager().lookupUniqueId(normalized).thenCompose(uuid -> {
-            if (uuid == null) return CompletableFuture.completedFuture(null);
-            return luckPerms.getUserManager().loadUser(uuid).thenCompose(user -> {
-                user.data().toCollection().stream()
-                        .filter(node -> node.getKey().equals(StreamService.OFFICIAL_PERMISSION))
-                        .toList().forEach(user.data()::remove);
-                user.data().add(PermissionNode.builder(StreamService.OFFICIAL_PERMISSION).value(official).build());
-                return luckPerms.getUserManager().saveUser(user).thenApply(ignored -> user.getUsername());
-            });
-        });
     }
 
     public CompletableFuture<Boolean> restrict(Player player) {

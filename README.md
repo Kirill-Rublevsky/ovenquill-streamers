@@ -4,12 +4,12 @@
 
 ## Состав и установка
 
-- `OVENQUILL-STREAM-VELOCITY-1.0.0-RC9.jar` — основной плагин для `velocity/plugins/`: команды, SQLite, уведомления, permissions и TAB.
+- `OVENQUILL-STREAM-VELOCITY-1.0.0-RC10.jar` — основной плагин для `velocity/plugins/`: команды, SQLite, уведомления, permissions и TAB.
 - `OVENQUILL-STREAM-PURPUR-1.0.0-RC9.jar` — модуль для `plugins/` **каждого** Purpur-сервера: Minecraft GUI, ограничение backend-прав и защищённая связь с Velocity.
 
 Остановите всю сеть, удалите старые JAR OVENQUILL Stream, установите оба файла в указанные каталоги и запустите сначала Purpur-серверы, затем Velocity. Требуются Java 21+ и LuckPerms 5.5 на Velocity и на каждом Purpur. SQLite JDBC уже включён в основной JAR.
 
-Архив `OVENQUILL-STREAM-1.0.0-RC9-INSTALL.zip` содержит правильную структуру каталогов. RC9 поддерживает группу LuckPerms `streamer`.
+При обновлении с RC9 замените только JAR Velocity и перезапустите прокси. Модуль Purpur RC9 и оформление TAB остаются прежними.
 
 ### Ошибка `ClassNotFoundException: ru.ovenquill.stream.StreamPlugin`
 
@@ -20,13 +20,13 @@
 | Команда | Назначение | Право |
 |---|---|---|
 | `/stream help` | Показывает только доступные игроку команды. | Нет |
-| `/stream link <https-ссылка>` | Сохраняет или меняет ссылку Twitch, YouTube, Kick либо другого HTTPS-ресурса. | Группа `streamer` или `ovenquill.stream.official` |
-| `/stream start` | Запускает LIVE, сохраняет статус, меняет TAB и отправляет оповещение. | `ovenquill.stream.official` |
-| `/stream off` | Завершает LIVE, восстанавливает TAB и отправляет оповещение. | `ovenquill.stream.official` |
-| `/stream info start` | Открывает GUI уведомления о начале трансляции. | Official или `ovenquill.stream.info` |
-| `/stream info off` | Открывает GUI уведомления о завершении трансляции. | Official или `ovenquill.stream.info` |
-| `/stream info start <MiniMessage>` | Напрямую записывает шаблон начала. | Official или `ovenquill.stream.info` |
-| `/stream info off <MiniMessage>` | Напрямую записывает шаблон завершения. | Official или `ovenquill.stream.info` |
+| `/stream link <https-ссылка>` | Сохраняет или меняет ссылку Twitch, YouTube, Kick либо другого HTTPS-ресурса. | Группа `streamer` |
+| `/stream start` | Запускает LIVE, сохраняет статус, меняет TAB и отправляет оповещение. | Группа `streamer` |
+| `/stream off` | Завершает LIVE, восстанавливает TAB и отправляет оповещение. | Группа `streamer` |
+| `/stream info start` | Открывает GUI уведомления о начале трансляции. | Группа `streamer` или `ovenquill.stream.info` |
+| `/stream info off` | Открывает GUI уведомления о завершении трансляции. | Группа `streamer` или `ovenquill.stream.info` |
+| `/stream info start <MiniMessage>` | Напрямую записывает шаблон начала. | Группа `streamer` или `ovenquill.stream.info` |
+| `/stream info off <MiniMessage>` | Напрямую записывает шаблон завершения. | Группа `streamer` или `ovenquill.stream.info` |
 
 `ovenquill.stream.use` ничего не разрешает. OP также не назначает официальный статус автоматически.
 
@@ -40,35 +40,26 @@
 | `/stream admin stop <player>` | Принудительно завершает трансляцию независимо от official-статуса. |
 | `/stream admin status <player>` | Показывает UUID, ссылку, платформу, активность и время запуска. |
 | `/stream admin reload` | Перечитывает `config.yml` и `messages.yml`. |
-| `/stream add <ник>` | Выдаёт `ovenquill.stream.official` через LuckPerms. |
-| `/stream remove <ник>` | Отзывает official-статус через LuckPerms. |
 
 ## Permissions и LuckPerms
 
-В консоли Velocity создайте группу один раз, если её ещё нет, затем назначьте её игроку.
+Используйте существующую группу `streamer`. В консоли Velocity выполните нужную команду для назначения, проверки или снятия группы.
 
 ```text
-lpv creategroup streamer
 lpv user <ник> parent add streamer
+lpv user <ник> parent info
+lpv user <ник> parent remove streamer
 ```
 
-Группа может быть дополнительной или унаследованной. Проверьте её через `lpv user <ник> parent info` на прокси. Для снятия используйте `lpv user <ник> parent remove streamer`. Отдельное право от `/stream add` продолжает действовать после снятия группы. Команда `/stream remove` ставит запрет даже участнику группы. Уберите его через `lpv user <ник> permission unset ovenquill.stream.official`, если хотите управлять доступом только через группу. Цвет ника и красная точка в TAB появляются только во время LIVE.
+Учитывается и унаследованная группа в текущем контексте прокси. Старые значения `ovenquill.stream.official` (включая false) игнорируются. Перед обновлением проверьте состав группы. Управление статусом через команды плагина удалено.
 
 | Permission | Описание |
 |---|---|
-| `ovenquill.stream.official` | Официальный стример: link, start, off и GUI. |
 | `ovenquill.stream.info` | Редактор уведомлений без official-статуса. |
 | `ovenquill.stream.admin` | Административные команды. |
 | `ovenquill.stream.bypasscooldown` | Обход задержки запуска. |
 
-Назначение и отзыв через единый источник permissions на Velocity:
-
-```text
-/lpv user <ник> permission set ovenquill.stream.official true
-/lpv user <ник> permission unset ovenquill.stream.official
-```
-
-Не добавляйте official-право в общедоступную группу. После отзыва активный режим автоматически завершается при синхронизации, входе или смене backend.
+После потери членства в группе активный режим автоматически завершается при синхронизации, входе или смене backend.
 
 ## Minecraft-редактор
 
@@ -88,7 +79,7 @@ GUI предоставляет палитру, жирный визуальный
 
 Постоянные группы и permissions не изменяются. При `/stream off` временные nodes снимаются, OP восстанавливается, и только после подтверждения выполняется завершение. При переходе между серверами ограничения применяются повторно. После аварии исходный OP хранится в `plugins/OvenquillStreamBackend/config.yml` и восстанавливается после подтверждённого завершения.
 
-Обязательно дополните `permissions.admin-prefixes` префиксами **всех** административных плагинов вашей сети. Плагин не может семантически определить неизвестный permission стороннего плагина. `ovenquill.stream.official` и возможность `/stream off` сохраняются даже при широком префиксе `ovenquill.`.
+Обязательно дополните `permissions.admin-prefixes` префиксами **всех** административных плагинов вашей сети. Плагин не может семантически определить неизвестный permission стороннего плагина. Возможность `/stream off` сохраняется даже при широком префиксе `ovenquill.`.
 
 ## Конфигурация
 
@@ -96,7 +87,7 @@ GUI предоставляет палитру, жирный визуальный
 
 - `stream.cooldown-seconds` — задержка повторного запуска;
 - `stream.max-url-length` и `stream.max-message-length` — лимиты;
-- `stream.permission-sync-seconds` — период проверки official-права;
+- `stream.permission-sync-seconds` — период проверки группы streamer;
 - `platforms.allow-other-https` — поддержка других HTTPS-платформ;
 - `tab.*` — круг, цвета, приоритет и восстановление TAB;
 - `notifications.enabled` — глобальные оповещения;
@@ -113,7 +104,7 @@ GUI предоставляет палитру, жирный визуальный
 - TAB восстанавливается после перехода между серверами.
 - Если установлен NEZNAMY/TAB, цвет, индикатор и верхняя сортировка задаются через его API; отключать `tablist-name-formatting` не требуется.
 - Ответ старого backend после перехода отклоняется.
-- Административный stop работает после отзыва official-права.
+- Административный stop работает после отзыва группы streamer.
 - URL принимает только корректный HTTPS без управляющих символов.
 
 ## Сборка
@@ -131,4 +122,4 @@ mvn -f backend/pom.xml clean package
 
 Автоматические тесты проверяют URL, SQLite, сообщения и production-конфигурацию. Отдельный smoke-тест запускает SQLite непосредственно из итогового shaded JAR. Оба модуля компилируются против Velocity 4.3.0, Purpur 26.2 и LuckPerms API 5.5.
 
-Интеграционные сценарии с реальной сетью (конкретная версия стороннего TAB, административные плагины, аварийное отключение процесса) должны быть подтверждены на staging-копии вашей сети перед заменой RC9 на стабильный `1.0.0`; они не выдаются за автоматически пройденные.
+Интеграционные сценарии с реальной сетью (конкретная версия стороннего TAB, административные плагины, аварийное отключение процесса) должны быть подтверждены на staging-копии вашей сети перед заменой RC10 на стабильный `1.0.0`; они не выдаются за автоматически пройденные.

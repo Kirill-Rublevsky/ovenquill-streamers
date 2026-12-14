@@ -20,7 +20,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class StreamService {
-    public static final String OFFICIAL_PERMISSION = "ovenquill.stream.official";
     private final ProxyServer proxy;
     private final StreamRepository repository;
     private volatile PluginConfig config;

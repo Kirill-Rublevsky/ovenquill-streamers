@@ -50,8 +50,7 @@ public final class StreamCommand implements SimpleCommand {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) { help(source); return; }
         if (args[0].equalsIgnoreCase("info")) { info(source, args); return; }
         if (args[0].equalsIgnoreCase("admin")) { admin(source, args); return; }
-        if (args[0].equalsIgnoreCase("add")) { official(source, args, true); return; }
-        if (args[0].equalsIgnoreCase("remove")) { official(source, args, false); return; }
+        if (!List.of("link", "start", "off").contains(args[0].toLowerCase(Locale.ROOT))) { help(source); return; }
         if (!(source instanceof Player player)) {
             source.sendMessage(Component.text("Эта подкоманда доступна только игроку.", NamedTextColor.RED));
             return;
@@ -67,25 +66,6 @@ public final class StreamCommand implements SimpleCommand {
                     .thenAccept(stopped -> { if (Boolean.FALSE.equals(stopped)) player.sendMessage(messages.prefixed("not-active")); });
             default -> help(source);
         }
-    }
-
-    private void official(CommandSource source, String[] args, boolean grant) {
-        if (!isAdmin(source)) { source.sendMessage(messages.prefixed("no-permission")); return; }
-        if (args.length != 2) {
-            source.sendMessage(Component.text(grant ? "/stream add <ник>" : "/stream remove <ник>"));
-            return;
-        }
-        permissionService.setOfficial(args[1], grant).thenAccept(username -> {
-            if (username == null) {
-                source.sendMessage(messages.prefixed("player-not-found"));
-                return;
-            }
-            source.sendMessage(messages.render(grant ? "official-added" : "official-removed", "player", username));
-            service.synchronizePermissions();
-        }).exceptionally(error -> {
-            source.sendMessage(messages.prefixed("official-change-failed"));
-            return null;
-        });
     }
 
     private void info(CommandSource source, String[] args) {
@@ -181,7 +161,7 @@ public final class StreamCommand implements SimpleCommand {
             result.add("help");
             if (source instanceof Player player && service.isOfficial(player)) result.addAll(List.of("link", "start", "off"));
             if (canEditInfo(source)) result.add("info");
-            if (isAdmin(source)) result.addAll(List.of("add", "remove", "admin"));
+            if (isAdmin(source)) result.add("admin");
             return result;
         }
         if (args[0].equalsIgnoreCase("info") && args.length == 2 && canEditInfo(source)) return List.of("start", "off");
@@ -198,8 +178,6 @@ public final class StreamCommand implements SimpleCommand {
         }
         if (canEditInfo(source)) source.sendMessage(Component.text("/stream info <start|off> — открыть редактор уведомления"));
         if (isAdmin(source)) {
-            source.sendMessage(Component.text("/stream add <ник> — выдать статус официального стримера"));
-            source.sendMessage(Component.text("/stream remove <ник> — отозвать статус официального стримера"));
             source.sendMessage(Component.text("/stream admin ... — административные команды"));
         }
         source.sendMessage(Component.text("/stream help — показать помощь"));

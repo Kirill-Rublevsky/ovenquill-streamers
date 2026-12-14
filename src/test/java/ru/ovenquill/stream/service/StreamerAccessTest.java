@@ -1,23 +1,22 @@
 package ru.ovenquill.stream.service;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import static net.luckperms.api.util.Tristate.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static ru.ovenquill.stream.service.PermissionService.officialAccess;
+import static ru.ovenquill.stream.service.PermissionService.isStreamer;
 
 class StreamerAccessTest {
-    @Test void groupGrantAndRemoval() {
-        assertTrue(officialAccess("", UNDEFINED, () -> true));
-        assertFalse(officialAccess("", UNDEFINED, () -> false));
+    @Test void additionalGroupGrantsAccess() {
+        assertTrue(isStreamer(Stream.of("default", "streamer")));
     }
 
-    @Test void explicitDecisionHasPriority() {
-        assertFalse(officialAccess(StreamService.OFFICIAL_PERMISSION, FALSE, () -> true));
-        assertTrue(officialAccess(StreamService.OFFICIAL_PERMISSION, TRUE, () -> false));
+    @Test void removalEndsAccess() {
+        assertFalse(isStreamer(Stream.of("default", "admin")));
+        assertFalse(isStreamer(Stream.empty()));
     }
 
-    @Test void wildcardAloneIsNotStreamerStatus() {
-        assertFalse(officialAccess("*", TRUE, () -> false));
-        assertTrue(officialAccess("*", TRUE, () -> true));
+    @Test void onlyExactGroupMatches() {
+        assertFalse(isStreamer(Stream.of("streamer_plus", "ovenquill.stream.official", "*")));
+        assertTrue(isStreamer(Stream.of("Streamer")));
     }
 }
