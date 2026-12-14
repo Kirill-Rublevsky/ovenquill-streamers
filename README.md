@@ -4,12 +4,12 @@
 
 ## Состав и установка
 
-- `OVENQUILL-STREAM-VELOCITY-1.0.0-RC8.jar` — основной плагин для `velocity/plugins/`: команды, SQLite, уведомления, permissions и TAB.
-- `OVENQUILL-STREAM-PURPUR-1.0.0-RC8.jar` — модуль для `plugins/` **каждого** Purpur-сервера: Minecraft GUI, ограничение backend-прав и защищённая связь с Velocity.
+- `OVENQUILL-STREAM-VELOCITY-1.0.0-RC9.jar` — основной плагин для `velocity/plugins/`: команды, SQLite, уведомления, permissions и TAB.
+- `OVENQUILL-STREAM-PURPUR-1.0.0-RC9.jar` — модуль для `plugins/` **каждого** Purpur-сервера: Minecraft GUI, ограничение backend-прав и защищённая связь с Velocity.
 
 Остановите всю сеть, удалите старые JAR OVENQUILL Stream, установите оба файла в указанные каталоги и запустите сначала Purpur-серверы, затем Velocity. Требуются Java 21+ и LuckPerms 5.5 на Velocity и на каждом Purpur. SQLite JDBC уже включён в основной JAR.
 
-Архив `OVENQUILL-STREAM-1.0.0-RC8-INSTALL.zip` содержит правильную структуру каталогов. RC8 корректно учитывает LuckPerms wildcard `*`, `ovenquill.*` и `ovenquill.stream.*` для административных команд, не выдавая автоматически official-статус.
+Архив `OVENQUILL-STREAM-1.0.0-RC9-INSTALL.zip` содержит правильную структуру каталогов. RC9 поддерживает группу LuckPerms `streamer`.
 
 ### Ошибка `ClassNotFoundException: ru.ovenquill.stream.StreamPlugin`
 
@@ -20,7 +20,7 @@
 | Команда | Назначение | Право |
 |---|---|---|
 | `/stream help` | Показывает только доступные игроку команды. | Нет |
-| `/stream link <https-ссылка>` | Сохраняет или меняет ссылку Twitch, YouTube, Kick либо другого HTTPS-ресурса. | `ovenquill.stream.official` |
+| `/stream link <https-ссылка>` | Сохраняет или меняет ссылку Twitch, YouTube, Kick либо другого HTTPS-ресурса. | Группа `streamer` или `ovenquill.stream.official` |
 | `/stream start` | Запускает LIVE, сохраняет статус, меняет TAB и отправляет оповещение. | `ovenquill.stream.official` |
 | `/stream off` | Завершает LIVE, восстанавливает TAB и отправляет оповещение. | `ovenquill.stream.official` |
 | `/stream info start` | Открывает GUI уведомления о начале трансляции. | Official или `ovenquill.stream.info` |
@@ -44,6 +44,15 @@
 | `/stream remove <ник>` | Отзывает official-статус через LuckPerms. |
 
 ## Permissions и LuckPerms
+
+В консоли Velocity создайте группу один раз, если её ещё нет, затем назначьте её игроку.
+
+```text
+lpv creategroup streamer
+lpv user <ник> parent add streamer
+```
+
+Группа может быть дополнительной или унаследованной. Проверьте её через `lpv user <ник> parent info` на прокси. Для снятия используйте `lpv user <ник> parent remove streamer`. Отдельное право от `/stream add` продолжает действовать после снятия группы. Команда `/stream remove` ставит запрет даже участнику группы. Уберите его через `lpv user <ник> permission unset ovenquill.stream.official`, если хотите управлять доступом только через группу. Цвет ника и красная точка в TAB появляются только во время LIVE.
 
 | Permission | Описание |
 |---|---|
@@ -122,4 +131,4 @@ mvn -f backend/pom.xml clean package
 
 Автоматические тесты проверяют URL, SQLite, сообщения и production-конфигурацию. Отдельный smoke-тест запускает SQLite непосредственно из итогового shaded JAR. Оба модуля компилируются против Velocity 4.3.0, Purpur 26.2 и LuckPerms API 5.5.
 
-Интеграционные сценарии с реальной сетью (конкретная версия стороннего TAB, административные плагины, аварийное отключение процесса) должны быть подтверждены на staging-копии вашей сети перед заменой RC6 на стабильный `1.0.0`; они не выдаются за автоматически пройденные.
+Интеграционные сценарии с реальной сетью (конкретная версия стороннего TAB, административные плагины, аварийное отключение процесса) должны быть подтверждены на staging-копии вашей сети перед заменой RC9 на стабильный `1.0.0`; они не выдаются за автоматически пройденные.

@@ -37,6 +37,22 @@ public final class PermissionService {
         this.config = config; this.logger = logger; this.luckPerms = LuckPermsProvider.get();
     }
 
+    public boolean isOfficial(UUID uuid) {
+        User user = luckPerms.getUserManager().getUser(uuid);
+        if (user == null) return false;
+        var options = user.getQueryOptions();
+        var result = user.getCachedData().getPermissionData(options).queryPermission(StreamService.OFFICIAL_PERMISSION);
+        return officialAccess(result.node() == null ? "" : result.node().getKey(), result.result(),
+                () -> user.getInheritedGroups(options).stream().anyMatch(group -> group.getName().equalsIgnoreCase("streamer")));
+    }
+
+    static boolean officialAccess(String key, net.luckperms.api.util.Tristate value,
+                                  java.util.function.BooleanSupplier inGroup) {
+        if (value == net.luckperms.api.util.Tristate.FALSE) return false;
+        if (StreamService.OFFICIAL_PERMISSION.equals(key)) return value == net.luckperms.api.util.Tristate.TRUE;
+        return inGroup.getAsBoolean();
+    }
+
     public boolean isProxyRestricted(UUID uuid) {
         return proxyNodes.containsKey(uuid);
     }

@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "ru.ovenquill"
-version = "1.0.0-RC6"
+version = "1.0.0-RC9"
 
 repositories {
     mavenCentral()

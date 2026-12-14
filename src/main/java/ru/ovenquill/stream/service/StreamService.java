@@ -41,7 +41,7 @@ public final class StreamService {
         this.delayedTabRecovery = delayedTabRecovery; this.executor = executor; this.logger = logger;
     }
 
-    public boolean isOfficial(Player player) { return player.hasPermission(OFFICIAL_PERMISSION); }
+    public boolean isOfficial(Player player) { return permissionService.isOfficial(player.getUniqueId()); }
 
     public void updateConfig(PluginConfig config) {
         this.config = config;
@@ -140,10 +140,11 @@ public final class StreamService {
         CompletableFuture.supplyAsync(() -> {
             try { return repository.findActive(); } catch (SQLException exception) { throw new RuntimeException(exception); }
         }, executor).thenAccept(active -> {
-            List<StreamRecord> retained = active.stream().filter(record -> proxy.getPlayer(record.uuid())
-                    .map(this::isOfficial).orElse(true)).toList();
-            for (StreamRecord record : active) proxy.getPlayer(record.uuid()).filter(player -> !isOfficial(player))
-                    .ifPresent(player -> stop(record.uuid(), "permission-sync", "OFFICIAL_PERMISSION_REVOKED", true));
+            List<StreamRecord> retained = new java.util.ArrayList<>();
+            for (StreamRecord record : active) {
+                if (proxy.getPlayer(record.uuid()).map(this::isOfficial).orElse(true)) retained.add(record);
+                else stop(record.uuid(), "permission-sync", "OFFICIAL_PERMISSION_REVOKED", true);
+            }
             tabService.refresh(retained);
         }).whenComplete((ignored, error) -> {
             permissionSyncRunning.set(false);

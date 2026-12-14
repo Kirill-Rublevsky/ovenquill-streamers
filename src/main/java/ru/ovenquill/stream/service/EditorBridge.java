@@ -89,7 +89,7 @@ public final class EditorBridge {
     }
 
     private boolean canEdit(Player player) {
-        return player.hasPermission("ovenquill.stream.info") || player.hasPermission(StreamService.OFFICIAL_PERMISSION);
+        return player.hasPermission("ovenquill.stream.info") || service.isOfficial(player);
     }
 
     private record PendingEditor(UUID nonce, String type, Instant expiresAt) { }
